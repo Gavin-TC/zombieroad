@@ -3,6 +3,7 @@ using System.Collections;
 using System.Numerics;
 using zombieroad.src.entities;
 using zombieroad.src.rendering;
+using zombieroad.src.systems;
 using zombieroad.src.tiles;
 
 namespace zombieroad.src;
@@ -21,6 +22,7 @@ public class Game
     Player player;
 
     static TileMap tileMap;
+    EventLog eventLog;
     List<Entity> entities;
 
     int turns = 0;
@@ -44,13 +46,15 @@ public class Game
         );
         renderer.loadAtlas("assets/CP437.png");
 
-        player = new Player("Player", 100, 0, 0);
+        eventLog = new EventLog();
+
+        player = new Player("Player", 100, 0, 0, eventLog);
         camera = new Camera(0, 0, renderer.tileWidth, renderer.tileHeight);
 
         entities = [player];
 
         tileMap = new TileMap();
-        tileMap.generateMapFromImage("maps/map_01.png", entities, player);
+        tileMap.generateMapFromImage("maps/map_01.png", entities, player, eventLog);
     }
 
     public void run()

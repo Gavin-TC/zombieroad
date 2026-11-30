@@ -1,5 +1,6 @@
 using Raylib_cs;
 using zombieroad.src.entities;
+using zombieroad.src.systems;
 
 namespace zombieroad.src.tiles;
 
@@ -24,7 +25,12 @@ public class TileMap
     public bool blocksVision(int x, int y) => getTop(x, y).blocksVision;
 
     // Stamps the image onto the map with its top-left corner at (offsetX, offsetY)
-    public void generateMapFromImage(String filepath, List<Entity> entities, Player player, int offsetX = 0, int offsetY = 0)
+    public void generateMapFromImage(String filepath,
+                                     List<Entity> entities,
+                                     Player player,
+                                     EventLog eventLog,
+                                     int offsetX = 0,
+                                     int offsetY = 0)
     {
         Image img = Raylib.LoadImage(filepath);
         floor = new Tile[offsetY + img.Height][];
@@ -73,18 +79,16 @@ public class TileMap
                 }
                 if (pixel.Equals(Color.Green))
                 {
-                    Zombie zombie = new Zombie("Zombie", 100, x, y);
+                    Zombie zombie = new Zombie("Zombie", 100, x, y, eventLog);
                     entities.Add(zombie);
                 }
             }
         }
 
-        int stampWidth = img.Width;
-        int stampHeight = img.Height;
         Raylib.UnloadImage(img);
 
         indoorizeSpawnCells(entities);
-        revealBuildingExteriors(offsetX, offsetY, stampWidth, stampHeight);
+        revealBuildingExteriors(offsetX, offsetY, img.Width, img.Height);
     }
 
     private static readonly (int dx, int dy)[] dirs = { (0, -1), (0, 1), (-1, 0), (1, 0) };

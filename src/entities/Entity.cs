@@ -1,4 +1,5 @@
 ﻿using Raylib_cs;
+using zombieroad.src.systems;
 using zombieroad.src.tiles;
 
 namespace zombieroad.src.entities;
@@ -13,7 +14,9 @@ public class Entity
     public int x { get; set; }
     public int y { get; set; }
 
-    public Entity(String name, byte glyph, Color fgColor, int health, int x, int y)
+    public readonly EventLog eventLog;
+
+    public Entity(String name, byte glyph, Color fgColor, int health, int x, int y, EventLog eventLog)
     {
         this.name = name;
         this.health = health;
@@ -22,9 +25,11 @@ public class Entity
 
         this.x = x;
         this.y = y;
+
+        this.eventLog = eventLog;
     }
 
-    public Entity(String name, int health, int x, int y)
+    public Entity(String name, int health, int x, int y, EventLog eventLog)
     {
         this.name = name;
         this.health = health;

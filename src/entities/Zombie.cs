@@ -37,7 +37,8 @@ public class Zombie : Entity
     private int blockedX = -1;
     private int blockedY = -1;
 
-    public Zombie(String name, int health, int x, int y) : base(name, health, x, y)
+    public Zombie(String name, int health, int x, int y, EventLog eventLog)
+        : base(name, health, x, y, eventLog)
     {
         glyph = 2;
         fgColor = Color.Green;

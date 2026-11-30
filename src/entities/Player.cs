@@ -1,4 +1,5 @@
 ﻿using Raylib_cs;
+using zombieroad.src.systems;
 using zombieroad.src.tiles;
 
 namespace zombieroad.src.entities;
@@ -16,7 +17,8 @@ public class Player : Entity
 
     private WindowTile? peekedWindow;
 
-    public Player(String name, int health, int x, int y) : base(name, health, x, y)
+    public Player(String name, int health, int x, int y, EventLog eventLog)
+        : base(name, health, x, y, eventLog)
     {
         glyph = 1;
         fgColor = Color.SkyBlue;
