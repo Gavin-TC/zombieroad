@@ -9,13 +9,13 @@ public class Zombie : Entity
 {
     enum State
     {
-        IDLE,
-        WANDER,
-        PURSUE,
-        ATTACK,
-        STATES_COUNT
+        Idle,
+        Wander,
+        Pursue,
+        Attack,
+        StatesCount
     };
-    private State state = State.IDLE;
+    private State state = State.Idle;
 
     private float wanderChance = 0.16f; // Chance to wander from idle
     private int defDetectionRange = 15;
@@ -40,79 +40,79 @@ public class Zombie : Entity
     public Zombie(String name, int health, int x, int y, EventLog eventLog)
         : base(name, health, x, y, eventLog)
     {
-        glyph = 2;
-        fgColor = Color.Green;
+        Glyph = 2;
+        FgColor = Color.Green;
     }
 
-    public override void update(TileMap map, List<Entity> entities, Player player)
+    public override void Update(TileMap map, List<Entity> entities, Player player)
     {
         energy += energyAcc;
         if (!(energy >= moveCost)) return;
-        performAction(map, entities, player);
+        PerformAction(map, entities, player);
         energy -= moveCost;
     }
 
-    private void performAction(TileMap map, List<Entity> entities, Player player)
+    private void PerformAction(TileMap map, List<Entity> entities, Player player)
     {
-        Tile tile = map.getFloor(x, y);
-        int playerDist = Math.Abs(x - player.x) + Math.Abs(y - player.y);
-        int attackDist = Math.Max(Math.Abs(x - player.x), Math.Abs(y - player.y));
-        bool targetBlocked = player.x == blockedX && player.y == blockedY;
+        Tile tile = map.GetFloor(X, Y);
+        int playerDist = Math.Abs(X - player.X) + Math.Abs(Y - player.Y);
+        int attackDist = Math.Max(Math.Abs(X - player.X), Math.Abs(Y - player.Y));
+        bool targetBlocked = player.X == blockedX && player.Y == blockedY;
 
         if (attackDist == 1)
         {
-            state = State.ATTACK;
+            state = State.Attack;
         }
-        else if (playerDist <= detectionRange && tile.isVisible && !targetBlocked)
+        else if (playerDist <= detectionRange && tile.IsVisible && !targetBlocked)
         {
-            state = State.PURSUE;
+            state = State.Pursue;
             ticks = 0;
-            lastKnownPlayerX = player.x;
-            lastKnownPlayerY = player.y;
+            lastKnownPlayerX = player.X;
+            lastKnownPlayerY = player.Y;
         }
-        else if (state == State.PURSUE && ticks < memoryTicks)
+        else if (state == State.Pursue && ticks < memoryTicks)
         {
         }
-        else if (state != State.WANDER)
+        else if (state != State.Wander)
         {
-            state = State.IDLE;
+            state = State.Idle;
         }
 
         switch (state)
         {
-            case State.IDLE:
+            case State.Idle:
                 float wanderRoll = (float)Random.Shared.NextDouble();
-                float variance   = (float)Random.Shared.Next(-2, 3) / 100;
+                float variance = (float)Random.Shared.Next(-2, 3) / 100;
 
-                if (wanderRoll <= wanderChance + variance) state = State.WANDER;
+                if (wanderRoll <= wanderChance + variance) state = State.Wander;
 
                 ticks = 0;
 
                 break;
 
-            case State.WANDER: // Wanders to a surrounding tile
-                (int dx, int dy) = Pathfinding.dirs[Random.Shared.Next(Pathfinding.dirs.Length)];
-                int goalX = x + dx;
-                int goalY = y + dy;
+            case State.Wander: // Wanders to a surrounding tile
+                (int dx, int dy) = Pathfinding.Dirs[Random.Shared.Next(Pathfinding.Dirs.Length)];
+                int goalX = X + dx;
+                int goalY = Y + dy;
 
-                (int x, int y)? wTarget = Pathfinding.FindNextStepGbfs(map, entities, x, y, goalX, goalY);
+                (int x, int y)? wTarget = Pathfinding.FindNextStepGbfs(map, entities, X, Y, goalX, goalY);
 
                 if (wTarget == null) break;
 
-                bool isOccupied = entities.Any(e => e.x == wTarget.Value.x && e.y == wTarget.Value.y) ||
-                                  (player.x == wTarget.Value.x && player.y == wTarget.Value.y);
+                bool isOccupied = entities.Any(e => e.X == wTarget.Value.x && e.Y == wTarget.Value.y) ||
+                                  (player.X == wTarget.Value.x && player.Y == wTarget.Value.y);
 
-                if (!isOccupied) (x, y) = wTarget.Value;
+                if (!isOccupied) (X, Y) = wTarget.Value;
 
-                state = State.IDLE;
+                state = State.Idle;
                 break;
 
-            case State.PURSUE:
+            case State.Pursue:
                 (int x, int y)? pTarget = Pathfinding.FindNextStepGbfs(
                     map,
                     entities,
-                    x,
-                    y,
+                    X,
+                    Y,
                     lastKnownPlayerX,
                     lastKnownPlayerY
                 );
@@ -121,24 +121,24 @@ public class Zombie : Entity
                 {
                     blockedX = lastKnownPlayerX;
                     blockedY = lastKnownPlayerY;
-                    state = State.WANDER;
+                    state = State.Wander;
                     break;
                 }
 
-                if ((player.x, player.y) == pTarget.Value)
+                if ((player.X, player.Y) == pTarget.Value)
                 {
-                    state = State.ATTACK;
+                    state = State.Attack;
                 }
                 else
                 {
-                    (x, y) = pTarget.Value;
+                    (X, Y) = pTarget.Value;
                 }
 
                 break;
 
-            case State.ATTACK:
+            case State.Attack:
                 detectionRange = defDetectionRange;
-                player.damage(attackDamage);
+                player.Damage(attackDamage);
                 break;
         }
 

@@ -4,6 +4,7 @@ using zombieroad.src.entities;
 using zombieroad.src.tiles;
 
 namespace zombieroad.src.rendering;
+
 public class Renderer
 {
     private const int AtlasColumns = 32;
@@ -14,21 +15,21 @@ public class Renderer
     private int screenWidth;
     private int screenHeight;
 
-    public int viewWidth { get; private set; }
-    public int viewHeight { get; private set; }
+    public int ViewWidth { get; private set; }
+    public int ViewHeight { get; private set; }
     private int viewOffsetX;
     private int viewOffsetY;
     private int statusHeight;
     private int panelWidth;
 
-    public int tileSize { get; private set; }
+    public int TileSize { get; private set; }
     private int targetFPS = 240;
 
     private int cellWidth;
     private int cellHeight;
 
-    public int tileWidth { get; private set; }
-    public int tileHeight { get; private set; }
+    public int TileWidth { get; private set; }
+    public int TileHeight { get; private set; }
 
     private Texture2D atlas;
 
@@ -47,143 +48,144 @@ public class Renderer
         this.panelWidth = panelWidth;
         this.statusHeight = statusHeight;
 
-        viewWidth = screenWidth - panelWidth;
-        viewHeight = screenHeight - statusHeight;
+        ViewWidth = screenWidth - panelWidth;
+        ViewHeight = screenHeight - statusHeight;
         viewOffsetX = 0;
         viewOffsetY = statusHeight;
 
-        this.tileSize = tileSize;
+        TileSize = tileSize;
         this.targetFPS = targetFPS;
 
-        initRaylib();
+        InitRaylib();
     }
 
-    private void initRaylib()
+    private void InitRaylib()
     {
         Raylib.InitWindow(screenWidth, screenHeight, title);
         Raylib.SetTargetFPS(targetFPS);
         Raylib.SetExitKey(KeyboardKey.Null);
     }
 
-    public void render(TileMap tileMap, List<Entity> entities, Camera camera)
+    public void Render(TileMap tileMap, List<Entity> entities, Camera camera)
     {
         Raylib.ClearBackground(Color.Black);
 
-        Raylib.BeginScissorMode(viewOffsetX, viewOffsetY, viewWidth, viewHeight);
-        drawFloor(tileMap, camera);
-        drawObjects(tileMap, entities, camera);
+        Raylib.BeginScissorMode(viewOffsetX, viewOffsetY, ViewWidth, ViewHeight);
+        DrawFloor(tileMap, camera);
+        DrawObjects(tileMap, entities, camera);
         Raylib.EndScissorMode();
 
-        drawUI(tileMap, entities);
+        DrawUI(tileMap, entities);
     }
 
-    private void drawUI(TileMap tileMap, List<Entity> entities)
+    private void DrawUI(TileMap tileMap, List<Entity> entities)
     {
         Raylib.DrawLine(0, statusHeight, screenWidth, statusHeight, Color.White);
-        Raylib.DrawLine(viewWidth, statusHeight, viewWidth, screenHeight, Color.White);
+        Raylib.DrawLine(ViewWidth, statusHeight, ViewWidth, screenHeight, Color.White);
     }
 
-    private void drawFloor(TileMap tileMap, Camera camera)
+    private void DrawFloor(TileMap tileMap, Camera camera)
     {
-        int cols = (viewWidth / camera.tileWidth) + 1;
-        int rows = (viewHeight / camera.tileHeight) + 1;
+        int cols = (ViewWidth / camera.TileWidth) + 1;
+        int rows = (ViewHeight / camera.TileHeight) + 1;
 
         for (int sy = 0; sy < rows; sy++)
         {
-            int worldY = camera.y + sy;
+            int worldY = camera.Y + sy;
 
             for (int sx = 0; sx < cols; sx++)
             {
-                int worldX = camera.x + sx;
+                int worldX = camera.X + sx;
 
-                if (!tileMap.inBounds(worldX, worldY)) continue;
+                if (!tileMap.InBounds(worldX, worldY)) continue;
 
-                Tile tile = tileMap.getFloor(worldX, worldY);
-                Tile? obj = tileMap.getObject(worldX, worldY);
+                Tile tile = tileMap.GetFloor(worldX, worldY);
+                Tile? obj = tileMap.GetObject(worldX, worldY);
 
-                if (obj is not null && !obj.isExplored) continue;
+                if (obj is not null && !obj.IsExplored) continue;
 
-                if (!tile.isExplored) continue;
-                if (tile.glyph == 0 || tile.glyph == 32) continue;
+                if (!tile.IsExplored) continue;
+                if (tile.Glyph == 0 || tile.Glyph == 32) continue;
 
-                int pixelX = sx * camera.tileWidth + viewOffsetX;
-                int pixelY = sy * camera.tileHeight + viewOffsetY;
+                int pixelX = sx * camera.TileWidth + viewOffsetX;
+                int pixelY = sy * camera.TileHeight + viewOffsetY;
 
                 Rectangle srcRec = new Rectangle(
-                    tile.glyph % AtlasColumns * cellWidth,
-                    tile.glyph / AtlasColumns * cellHeight,
+                    tile.Glyph % AtlasColumns * cellWidth,
+                    tile.Glyph / AtlasColumns * cellHeight,
                     cellWidth,
                     cellHeight
                 );
-                Color color = (tile.isExplored && !tile.isVisible) ? new Color(40, 40, 40, 255) : tile.fgColor;
-                Rectangle destRec = new Rectangle(pixelX, pixelY, camera.tileWidth, camera.tileHeight);
+                Color color = (tile.IsExplored && !tile.IsVisible) ? new Color(40, 40, 40, 255) : tile.FgColor;
+                Rectangle destRec = new Rectangle(pixelX, pixelY, camera.TileWidth, camera.TileHeight);
 
                 Raylib.DrawTexturePro(atlas, srcRec, destRec, Vector2.Zero, 0.0f, color);
             }
-        } 
+        }
     }
 
-    public void drawObjects(TileMap tileMap, List<Entity> entities, Camera camera)
+    public void DrawObjects(TileMap tileMap, List<Entity> entities, Camera camera)
     {
-        int cols = (viewWidth / camera.tileWidth) + 1;
-        int rows = (viewHeight / camera.tileHeight) + 1;
+        int cols = (ViewWidth / camera.TileWidth) + 1;
+        int rows = (ViewHeight / camera.TileHeight) + 1;
 
         for (int sy = 0; sy < rows; sy++)
         {
-            int worldY = camera.y + sy;
+            int worldY = camera.Y + sy;
 
             for (int sx = 0; sx < cols; sx++)
             {
-                int worldX = camera.x + sx;
-                if (!tileMap.inBounds(worldX, worldY)) continue;
+                int worldX = camera.X + sx;
+                if (!tileMap.InBounds(worldX, worldY)) continue;
 
-                Tile? obj = tileMap.getObject(worldX, worldY);
-                if (obj is null || !obj.isExplored) continue;
+                Tile? obj = tileMap.GetObject(worldX, worldY);
+                if (obj is null || !obj.IsExplored) continue;
 
-                int pixelX = sx * camera.tileWidth + viewOffsetX;
-                int pixelY = sy * camera.tileHeight + viewOffsetY;
+                int pixelX = sx * camera.TileWidth + viewOffsetX;
+                int pixelY = sy * camera.TileHeight + viewOffsetY;
 
-                Raylib.DrawRectangle(pixelX, pixelY, camera.tileWidth, camera.tileHeight, Color.Black);
+                Raylib.DrawRectangle(pixelX, pixelY, camera.TileWidth, camera.TileHeight, Color.Black);
 
                 Rectangle srcRec = new Rectangle(
-                    obj.glyph % AtlasColumns * cellWidth,
-                    obj.glyph / AtlasColumns * cellHeight,
+                    obj.Glyph % AtlasColumns * cellWidth,
+                    obj.Glyph / AtlasColumns * cellHeight,
                     cellWidth,
                     cellHeight
                 );
-                Rectangle destRec = new Rectangle(pixelX, pixelY, camera.tileWidth, camera.tileHeight);
-                Color color = obj.isVisible ? obj.fgColor : new Color(40, 40, 40, 255);
+                Rectangle destRec = new Rectangle(pixelX, pixelY, camera.TileWidth, camera.TileHeight);
+                Color color = obj.IsVisible ? obj.FgColor : new Color(40, 40, 40, 255);
 
                 Raylib.DrawTexturePro(atlas, srcRec, destRec, Vector2.Zero, 0.0f, color);
             }
         }
 
-        foreach (Entity entity in entities) {
-            int sx = entity.x - camera.x;
-            int sy = entity.y - camera.y;
+        foreach (Entity entity in entities)
+        {
+            int sx = entity.X - camera.X;
+            int sy = entity.Y - camera.Y;
 
             if (sx < 0 || sx >= cols || sy < 0 || sy >= rows) continue;
 
-            int pixelX = sx * camera.tileWidth + viewOffsetX;
-            int pixelY = sy * camera.tileHeight + viewOffsetY;
+            int pixelX = sx * camera.TileWidth + viewOffsetX;
+            int pixelY = sy * camera.TileHeight + viewOffsetY;
 
-            if (!tileMap.getFloor(entity.x, entity.y).isVisible) continue;
+            if (!tileMap.GetFloor(entity.X, entity.Y).IsVisible) continue;
 
-            Raylib.DrawRectangle(pixelX, pixelY, camera.tileWidth, camera.tileHeight, Color.Black);
+            Raylib.DrawRectangle(pixelX, pixelY, camera.TileWidth, camera.TileHeight, Color.Black);
 
             Rectangle srcRect = new Rectangle(
-                entity.glyph % AtlasColumns * cellWidth,
-                entity.glyph / AtlasColumns * cellHeight,
+                entity.Glyph % AtlasColumns * cellWidth,
+                entity.Glyph / AtlasColumns * cellHeight,
                 cellWidth,
                 cellHeight
             );
 
-            Rectangle destRec = new Rectangle(pixelX, pixelY, camera.tileWidth, camera.tileHeight);
-            Raylib.DrawTexturePro(atlas, srcRect, destRec, Vector2.Zero, 0.0f, entity.fgColor);
+            Rectangle destRec = new Rectangle(pixelX, pixelY, camera.TileWidth, camera.TileHeight);
+            Raylib.DrawTexturePro(atlas, srcRect, destRec, Vector2.Zero, 0.0f, entity.FgColor);
         }
     }
 
-    public void loadAtlas(String filePath)
+    public void LoadAtlas(String filePath)
     {
         Image img = Raylib.LoadImage(filePath);
         Raylib.ImageColorReplace(ref img, Color.Black, Color.Blank);
@@ -195,16 +197,16 @@ public class Renderer
         cellWidth = atlas.Width / AtlasColumns;
         cellHeight = atlas.Height / AtlasRows;
 
-        setTileHeight(tileSize);
+        SetTileHeight(TileSize);
 
-        tileWidth = (int)MathF.Round(tileHeight * (cellWidth / (float)cellHeight));
+        TileWidth = (int)MathF.Round(TileHeight * (cellWidth / (float)cellHeight));
     }
 
-    public void setTileHeight(int tileHeight)
+    public void SetTileHeight(int tileHeight)
     {
         tileHeight = Math.Clamp(tileHeight, 16, 64);
-        this.tileHeight = tileHeight;
-        tileSize = tileHeight;
-        tileWidth = (int)MathF.Round(tileHeight * (cellWidth / (float)cellHeight));
+        TileHeight = tileHeight;
+        TileSize = tileHeight;
+        TileWidth = (int)MathF.Round(tileHeight * (cellWidth / (float)cellHeight));
     }
 }

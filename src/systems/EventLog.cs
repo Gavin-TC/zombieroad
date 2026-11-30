@@ -2,33 +2,33 @@ namespace zombieroad.src.systems;
 
 public enum EventType
 {
-    MOVEMENT,
-    COMBAT,
-    MISC,
-    SYSTEM,
-    EVENT_TYPE_COUNT,
+    Movement,
+    Combat,
+    Misc,
+    System,
+    EventTypeCount,
 }
 
 public enum EventImportance
 {
-    TRIVIAL,   // footsteps, ambient
-    NORMAL,
-    IMPORTANT, // damage taken, death
-    EVENT_IMPORTANCE_COUNT,
+    Trivial,   // footsteps, ambient
+    Normal,
+    Important, // damage taken, death
+    EventImportanceCount,
 }
 
 public enum MessageKey
 {
-    PLAYER_MOVE,
-    PLAYER_BUMP,
-    PLAYER_HIT_ENEMY,
-    PLAYER_MISS_ENEMY,
-    ENEMY_HIT_PLAYER,
-    ENEMY_MISS_PLAYER,
-    ENEMY_DIES,
-    PICKUP_ITEM,
-    HEAR_GROWL,
-    MESSAGE_KEY_COUNT
+    PlayerMove,
+    PlayerBump,
+    PlayerHitEnemy,
+    PlayerMissEnemy,
+    EnemyHitPlayer,
+    EnemyMissPlayer,
+    EnemyDies,
+    PickupItem,
+    HearGrowl,
+    MessageKeyCount
 }
 
 public readonly record struct LogEntry(
@@ -47,14 +47,14 @@ public static class MessageCatalog
 
     private static readonly Dictionary<MessageKey, string[]> templates = new()
     {
-        [MessageKey.PLAYER_MOVE]       = ["You move {direction}"],
-        [MessageKey.PLAYER_BUMP]       = ["You bump into the wall"],
-        [MessageKey.PLAYER_HIT_ENEMY]  = ["You hit {target} for {damage}"],
-        [MessageKey.PLAYER_MISS_ENEMY] = ["You miss {target}"],
-        [MessageKey.ENEMY_HIT_PLAYER]  = ["{Actor} hits you for {damage}"],
-        [MessageKey.ENEMY_DIES]        = ["{Actor} collapses"],
-        [MessageKey.PICKUP_ITEM]       = ["You pickup {item}"],
-        [MessageKey.HEAR_GROWL]        = ["You hear a nearby growl"],
+        [MessageKey.PlayerMove] = ["You move {direction}"],
+        [MessageKey.PlayerBump] = ["You bump into the wall"],
+        [MessageKey.PlayerHitEnemy] = ["You hit {target} for {damage}"],
+        [MessageKey.PlayerMissEnemy] = ["You miss {target}"],
+        [MessageKey.EnemyHitPlayer] = ["{Actor} hits you for {damage}"],
+        [MessageKey.EnemyDies] = ["{Actor} collapses"],
+        [MessageKey.PickupItem] = ["You pickup {item}"],
+        [MessageKey.HearGrowl] = ["You hear a nearby growl"],
     };
 
     public static string Format(MessageKey key, IReadOnlyDictionary<string, object>? args = null)
@@ -95,8 +95,8 @@ public class EventLog
     public IReadOnlyList<LogEntry> Entries => entries;
 
     public void Add(string message,
-                    EventType type = EventType.MISC,
-                    EventImportance importance = EventImportance.NORMAL)
+                    EventType type = EventType.Misc,
+                    EventImportance importance = EventImportance.Normal)
     {
         if (entries.Count > 0) // Combine same consecutive logs
         {
@@ -122,8 +122,8 @@ public class EventLog
     }
 
     public void Add(MessageKey key,
-                    EventType type = EventType.MISC,
-                    EventImportance importance = EventImportance.NORMAL
+                    EventType type = EventType.Misc,
+                    EventImportance importance = EventImportance.Normal,
                     params (string name, object value)[] args)
     {
         var dict = args.ToDictionary(a => a.name, a => a.value);

@@ -6,47 +6,47 @@ namespace zombieroad.src.entities;
 
 public class Entity
 {
-    public String name { get; set; }
-    public byte glyph { get; set; }
-    public Color fgColor { get; set; }
-    public int health { get; set; }
+    public String Name { get; set; }
+    public byte Glyph { get; set; }
+    public Color FgColor { get; set; }
+    public int Health { get; set; }
 
-    public int x { get; set; }
-    public int y { get; set; }
+    public int X { get; set; }
+    public int Y { get; set; }
 
-    public readonly EventLog eventLog;
+    public readonly EventLog EventLog;
 
     public Entity(String name, byte glyph, Color fgColor, int health, int x, int y, EventLog eventLog)
     {
-        this.name = name;
-        this.health = health;
-        this.glyph = glyph;
-        this.fgColor = fgColor;
+        Name = name;
+        Health = health;
+        Glyph = glyph;
+        FgColor = fgColor;
 
-        this.x = x;
-        this.y = y;
+        X = x;
+        Y = y;
 
-        this.eventLog = eventLog;
+        EventLog = eventLog;
     }
 
     public Entity(String name, int health, int x, int y, EventLog eventLog)
     {
-        this.name = name;
-        this.health = health;
-        fgColor = Color.White;
+        Name = name;
+        Health = health;
+        FgColor = Color.White;
 
-        this.x = x;
-        this.y = y;
+        X = x;
+        Y = y;
     }
 
-    public virtual void update(TileMap map, List<Entity> entities, Player player)
+    public virtual void Update(TileMap map, List<Entity> entities, Player player)
     {
     }
 
-    public virtual void damage(int damage)
+    public virtual void Damage(int damage)
     {
-        health = Math.Max(health - damage, 0);
+        Health = Math.Max(Health - damage, 0);
 
-        if (health == 0) Console.WriteLine($"{name} died");
+        if (Health == 0) Console.WriteLine($"{Name} died");
     }
 }

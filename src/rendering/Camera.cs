@@ -2,28 +2,28 @@
 
 public class Camera
 {
-    public int x { get; set; }
-    public int y { get; set; }
+    public int X { get; set; }
+    public int Y { get; set; }
 
-    public int tileWidth { get; set; }
-    public int tileHeight { get; set; }
+    public int TileWidth { get; set; }
+    public int TileHeight { get; set; }
 
-    public int zoom { get; set; } = 1;
+    public int Zoom { get; set; } = 1;
 
     public Camera(int x, int y, int tileWidth, int tileHeight)
     {
-        this.x = x;
-        this.y = y;
-        this.tileWidth = tileWidth;
-        this.tileHeight = tileHeight;
+        X = x;
+        Y = y;
+        TileWidth = tileWidth;
+        TileHeight = tileHeight;
     }
 
-    public void centerOnPosition(int x, int y, int screenWidth, int screenHeight)
+    public void CenterOnPosition(int x, int y, int screenWidth, int screenHeight)
     {
-        int cols = screenWidth / tileWidth;
-        int rows = screenHeight / tileHeight;
+        int cols = screenWidth / TileWidth;
+        int rows = screenHeight / TileHeight;
 
-        this.x = x - cols / 2;
-        this.y = y - rows / 2;
+        X = x - cols / 2;
+        Y = y - rows / 2;
     }
 }

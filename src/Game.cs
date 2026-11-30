@@ -10,7 +10,7 @@ namespace zombieroad.src;
 
 public class Game
 {
-    const String TITLE = "Zombie Road";
+    const String Title = "Zombie Road";
 
     int screenWidth = 1280;
     int screenHeight = 720;
@@ -27,70 +27,71 @@ public class Game
 
     int turns = 0;
 
-    static int PANEL_WIDTH = 256;
-    static int STATUS_HEIGHT = 64;
+    static int panelWidth = 256;
+    static int statusHeight = 64;
 
     public Game()
     {
-        PANEL_WIDTH = (int)(screenWidth * 0.25);
-        STATUS_HEIGHT = (int)(screenHeight * 0.10);
+        panelWidth = (int)(screenWidth * 0.25);
+        statusHeight = (int)(screenHeight * 0.10);
 
         renderer = new Renderer(
-            TITLE,
+            Title,
             screenWidth,
             screenHeight,
-            PANEL_WIDTH,
-            STATUS_HEIGHT,
+            panelWidth,
+            statusHeight,
             tileSize,
             targetFPS
         );
-        renderer.loadAtlas("assets/CP437.png");
+        renderer.LoadAtlas("assets/CP437.png");
 
         eventLog = new EventLog();
 
         player = new Player("Player", 100, 0, 0, eventLog);
-        camera = new Camera(0, 0, renderer.tileWidth, renderer.tileHeight);
+        camera = new Camera(0, 0, renderer.TileWidth, renderer.TileHeight);
 
         entities = [player];
 
         tileMap = new TileMap();
-        tileMap.generateMapFromImage("maps/map_01.png", entities, player, eventLog);
+        tileMap.GenerateMapFromImage("maps/map_01.png", entities, player, eventLog);
     }
 
-    public void run()
+    public void Run()
     {
-        FovSystem.computeFov(tileMap, player.x, player.y, 25);
+        FovSystem.ComputeFov(tileMap, player.X, player.Y, 25);
 
         while (!Raylib.WindowShouldClose())
         {
-            handleInput();
+            HandleInput();
 
-            int px = player.x;
-            int py = player.y;
+            int px = player.X;
+            int py = player.Y;
 
-            bool madeTurn = player.handleInput(tileMap, entities);
+            bool madeTurn = player.HandleInput(tileMap, entities);
             if (madeTurn)
             {
                 turns++;
 
-                foreach (Entity entity in entities) {
-                    entity.update(tileMap, entities, player);
+                foreach (Entity entity in entities)
+                {
+                    entity.Update(tileMap, entities, player);
                 }
 
-                FovSystem.computeFov(tileMap, player.x, player.y, 25);
+                FovSystem.ComputeFov(tileMap, player.X, player.Y, 25);
             }
 
-            String playerModeText = player.playerMode switch
+            String playerModeText = player.Mode switch
             {
-                Player.PlayerMode.INTERACT_MODE => "INTERACT MODE",
-                Player.PlayerMode.PEEK_MODE     => "PEEK MODE",
-                _                               => "NORMAL MODE"
+                Player.PlayerMode.InteractMode => "INTERACT MODE",
+                Player.PlayerMode.PeekMode => "PEEK MODE",
+                _ => "NORMAL MODE"
             };
 
-            camera.centerOnPosition(player.x, player.y, renderer.viewWidth, renderer.viewHeight);
+            camera.CenterOnPosition(player.X, player.Y, renderer.ViewWidth, renderer.ViewHeight);
 
             Raylib.BeginDrawing();
-            renderer.render(tileMap, entities, camera);
+            renderer.Render(tileMap, entities, camera);
 
             Raylib.DrawText($"turn #{turns}", 5, 5, 32, Color.White);
             Raylib.DrawText(
@@ -105,20 +106,20 @@ public class Game
         }
     }
 
-    private void handleInput()
+    private void HandleInput()
     {
         float wheel = Raylib.GetMouseWheelMove();
-        bool up   = Raylib.IsKeyPressed(KeyboardKey.Minus);
+        bool up = Raylib.IsKeyPressed(KeyboardKey.Minus);
         bool down = Raylib.IsKeyPressed(KeyboardKey.Equal);
         int delta = 0;
         int incr = 4;
 
         if (wheel != 0) delta = wheel > 0 ? -incr : incr;
-        else if (up)    delta = up ? incr : -incr;
-        else if (down)  delta = down ? -incr : incr;
-        
-        renderer.setTileHeight(renderer.tileHeight + delta);
-        camera.tileWidth = renderer.tileWidth;
-        camera.tileHeight = renderer.tileHeight;
+        else if (up) delta = up ? incr : -incr;
+        else if (down) delta = down ? -incr : incr;
+
+        renderer.SetTileHeight(renderer.TileHeight + delta);
+        camera.TileWidth = renderer.TileWidth;
+        camera.TileHeight = renderer.TileHeight;
     }
 }

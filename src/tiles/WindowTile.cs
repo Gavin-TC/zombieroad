@@ -5,74 +5,74 @@ namespace zombieroad.src.tiles;
 
 public class WindowTile : Tile
 {
-    private const byte openedGlyph = 176;
-    private const byte peekedGlyph = 177;
-    private const byte closedGlyph = 178;
+    private const byte OpenedGlyph = 176;
+    private const byte PeekedGlyph = 177;
+    private const byte ClosedGlyph = 178;
 
-    public bool blindsOpen { get; set; }
-    public bool isPeeked { get; private set; }
-    public List<WindowTile>? windowGroup { get; set; }
+    public bool BlindsOpen { get; set; }
+    public bool IsPeeked { get; private set; }
+    public List<WindowTile>? WindowGroup { get; set; }
 
     public WindowTile(bool blindsOpen) : base(178, Color.White, Color.Black, 100, true, true, true, true, true)
     {
-        setBlindsState(blindsOpen);
+        SetBlindsState(blindsOpen);
     }
 
-    private void setBlindsState(bool open)
+    private void SetBlindsState(bool open)
     {
-        isPeeked = false;
+        IsPeeked = false;
 
         if (open)
         {
-            glyph = openedGlyph;
-            blindsOpen = true;
-            blocksVision = false;
-            blocksLight = false;
+            Glyph = OpenedGlyph;
+            BlindsOpen = true;
+            BlocksVision = false;
+            BlocksLight = false;
         }
         else
         {
-            glyph = closedGlyph;
-            blindsOpen = false;
-            blocksVision = true;
-            blocksLight = true;
+            Glyph = ClosedGlyph;
+            BlindsOpen = false;
+            BlocksVision = true;
+            BlocksLight = true;
         }
     }
 
-    public void setPeeking(bool peeking)
+    public void SetPeeking(bool peeking)
     {
-        if (blindsOpen) return; // Nothing to peek through
+        if (BlindsOpen) return; // Nothing to peek through
 
-        isPeeked = peeking;
-        blocksVision = !peeking; // blocksLight stays true, the blinds are still closed
+        IsPeeked = peeking;
+        BlocksVision = !peeking; // blocksLight stays true, the blinds are still closed
 
-        if (isPeeked)
+        if (IsPeeked)
         {
-            glyph = peekedGlyph;
+            Glyph = PeekedGlyph;
         }
         else
         {
-            glyph = blindsOpen ? openedGlyph : closedGlyph;
+            Glyph = BlindsOpen ? OpenedGlyph : ClosedGlyph;
         }
     }
 
-    public override bool interact(TileMap map, List<Entity> entities, Entity interactor, int x, int y)
+    public override bool Interact(TileMap map, List<Entity> entities, Entity interactor, int x, int y)
     {
         // Only allow window interaction if player is on an indoor tile
         // (stops player from opening windows from outside)
-        if (!map.isIndoors(interactor.x, interactor.y)) return false;
+        if (!map.IsIndoors(interactor.X, interactor.Y)) return false;
 
-        if (windowGroup != null)
+        if (WindowGroup != null)
         {
-            bool targetState = !blindsOpen;
+            bool targetState = !BlindsOpen;
 
-            foreach (WindowTile w in windowGroup)
+            foreach (WindowTile w in WindowGroup)
             {
-                w.setBlindsState(targetState);
+                w.SetBlindsState(targetState);
             }
         }
         else
         {
-            setBlindsState(!blindsOpen);
+            SetBlindsState(!BlindsOpen);
         }
 
         return true;

@@ -9,23 +9,23 @@ public class TileMap
     private Tile[][] floor = [];
     private Tile?[][] objects = [];
 
-    public int height => floor.Length;
-    public int width => floor.Length > 0 && floor[0] is not null ? floor[0].Length : 0;
+    public int Height => floor.Length;
+    public int Width => floor.Length > 0 && floor[0] is not null ? floor[0].Length : 0;
 
     // Is this cell part of the generated/loaded world?
-    public bool inBounds(int x, int y) => x >= 0 && y >= 0 && y < height && x < width;
+    public bool InBounds(int x, int y) => x >= 0 && y >= 0 && y < Height && x < Width;
 
-    public Tile getFloor(int x, int y) => floor[y][x];
-    public Tile? getObject(int x, int y) => objects[y][x];
-    public void setObject(int x, int y, Tile? tile) => objects[y][x] = tile;
+    public Tile GetFloor(int x, int y) => floor[y][x];
+    public Tile? GetObject(int x, int y) => objects[y][x];
+    public void SetObject(int x, int y, Tile? tile) => objects[y][x] = tile;
 
-    public Tile getTop(int x, int y) => getObject(x, y) ?? getFloor(x, y);
-    public bool isIndoors(int x, int y) => getTop(x, y).isIndoors;
-    public bool blocksMovement(int x, int y) => getTop(x, y).blocksMovement;
-    public bool blocksVision(int x, int y) => getTop(x, y).blocksVision;
+    public Tile GetTop(int x, int y) => GetObject(x, y) ?? GetFloor(x, y);
+    public bool IsIndoors(int x, int y) => GetTop(x, y).IsIndoors;
+    public bool BlocksMovement(int x, int y) => GetTop(x, y).BlocksMovement;
+    public bool BlocksVision(int x, int y) => GetTop(x, y).BlocksVision;
 
     // Stamps the image onto the map with its top-left corner at (offsetX, offsetY)
-    public void generateMapFromImage(String filepath,
+    public void GenerateMapFromImage(String filepath,
                                      List<Entity> entities,
                                      Player player,
                                      EventLog eventLog,
@@ -52,30 +52,30 @@ public class TileMap
                 int y = iy + offsetY;
                 Color pixel = Raylib.GetImageColor(img, ix, iy);
 
-                if (pixel.Equals(Color.Black))     setObject(x, y, new WallTile());
-                if (pixel.Equals(Color.Brown))     setObject(x, y, new DoorTile(false));
-                if (pixel.Equals(Color.Gray))      setObject(x, y, new FloorTile(true));
+                if (pixel.Equals(Color.Black)) SetObject(x, y, new WallTile());
+                if (pixel.Equals(Color.Brown)) SetObject(x, y, new DoorTile(false));
+                if (pixel.Equals(Color.Gray)) SetObject(x, y, new FloorTile(true));
                 if (pixel.Equals(Color.Red))
                 {
                     WindowTile windowTile = new WindowTile(false);
                     WindowTile? neighbor = null;
 
-                    if      (ix > 0 && getObject(x - 1, y) is WindowTile leftWin) neighbor = leftWin;
-                    else if (iy > 0 && getObject(x, y - 1) is WindowTile topWin)  neighbor = topWin;
+                    if (ix > 0 && GetObject(x - 1, y) is WindowTile leftWin) neighbor = leftWin;
+                    else if (iy > 0 && GetObject(x, y - 1) is WindowTile topWin) neighbor = topWin;
 
                     if (neighbor != null)
                     {
-                        neighbor.windowGroup ??= new List<WindowTile> { neighbor };
-                        neighbor.windowGroup.Add(windowTile);
-                        windowTile.windowGroup = neighbor.windowGroup;
+                        neighbor.WindowGroup ??= new List<WindowTile> { neighbor };
+                        neighbor.WindowGroup.Add(windowTile);
+                        windowTile.WindowGroup = neighbor.WindowGroup;
                     }
 
-                    setObject(x, y, windowTile);
+                    SetObject(x, y, windowTile);
                 }
                 if (pixel.Equals(Color.Blue))
                 {
-                    player.setX(x);
-                    player.setY(y);
+                    player.SetX(x);
+                    player.SetY(y);
                 }
                 if (pixel.Equals(Color.Green))
                 {
@@ -87,38 +87,38 @@ public class TileMap
 
         Raylib.UnloadImage(img);
 
-        indoorizeSpawnCells(entities);
-        revealBuildingExteriors(offsetX, offsetY, img.Width, img.Height);
+        IndoorizeSpawnCells(entities);
+        RevealBuildingExteriors(offsetX, offsetY, img.Width, img.Height);
     }
 
     private static readonly (int dx, int dy)[] dirs = { (0, -1), (0, 1), (-1, 0), (1, 0) };
 
     // Spawn pixels carry no floor info, so adopt the indoor floor of an adjacent room tile
-    private void indoorizeSpawnCells(List<Entity> entities)
+    private void IndoorizeSpawnCells(List<Entity> entities)
     {
         foreach (Entity e in entities)
         {
             foreach (var (dx, dy) in dirs)
             {
-                int nx = e.x + dx;
-                int ny = e.y + dy;
+                int nx = e.X + dx;
+                int ny = e.Y + dy;
 
-                if (inBounds(nx, ny) && getObject(nx, ny) is FloorTile { isIndoors: true })
+                if (InBounds(nx, ny) && GetObject(nx, ny) is FloorTile { IsIndoors: true })
                 {
-                    setObject(e.x, e.y, new FloorTile(true));
+                    SetObject(e.X, e.Y, new FloorTile(true));
                     break;
                 }
             }
         }
     }
 
-    private void revealBuildingExteriors(int startX, int startY, int w, int h)
+    private void RevealBuildingExteriors(int startX, int startY, int w, int h)
     {
         for (int y = startY; y < startY + h; y++)
         {
             for (int x = startX; x < startX + w; x++)
             {
-                Tile? obj = getObject(x, y);
+                Tile? obj = GetObject(x, y);
                 if (obj is null || obj is FloorTile) continue;
 
                 foreach (var (dx, dy) in dirs)
@@ -126,11 +126,11 @@ public class TileMap
                     int nx = x + dx;
                     int ny = y + dy;
 
-                    if (!inBounds(nx, ny) || getObject(nx, ny) is not null) continue;
+                    if (!InBounds(nx, ny) || GetObject(nx, ny) is not null) continue;
 
-                    if (!getFloor(nx, ny).isIndoors)
+                    if (!GetFloor(nx, ny).IsIndoors)
                     {
-                        obj.isExplored = true;
+                        obj.IsExplored = true;
                         break;
                     }
                 }

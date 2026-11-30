@@ -5,43 +5,43 @@ namespace zombieroad.src.tiles;
 
 public class DoorTile : Tile
 {
-    private const byte openedGlyph = 239;
-    private const byte closedGlyph = (byte)'=';
+    private const byte OpenedGlyph = 239;
+    private const byte ClosedGlyph = (byte)'=';
     private bool isOpen { get; set; }
     private bool isLocked { get; set; }
     private bool isBlocked { get; set; } // Is the door currently blocked, i.e. boarded
 
     public DoorTile(bool isOpen = false, bool isLocked = false, bool isBlocked = false)
-        : base(isOpen ? openedGlyph : closedGlyph, Color.Brown, Color.Black, 100, true, true, !isOpen, true, true)
+        : base(isOpen ? OpenedGlyph : ClosedGlyph, Color.Brown, Color.Black, 100, true, true, !isOpen, true, true)
     {
-        setOpenState(isOpen);
+        SetOpenState(isOpen);
         this.isLocked = isLocked;
         this.isBlocked = isBlocked;
     }
 
-    private void setOpenState(bool open)
+    private void SetOpenState(bool open)
     {
         if (open)
         {
-            glyph = openedGlyph;
+            Glyph = OpenedGlyph;
             isOpen = true;
-            blocksVision = false;
-            blocksMovement = false;
-            blocksLight = false;
+            BlocksVision = false;
+            BlocksMovement = false;
+            BlocksLight = false;
         }
         else
         {
-            glyph = closedGlyph;
+            Glyph = ClosedGlyph;
             isOpen = false;
-            blocksVision = true;
-            blocksMovement = true;
-            blocksLight = true;
+            BlocksVision = true;
+            BlocksMovement = true;
+            BlocksLight = true;
         }
     }
 
-    public override bool interact(TileMap map, List<Entity> entities, Entity interactor, int x, int y)
+    public override bool Interact(TileMap map, List<Entity> entities, Entity interactor, int x, int y)
     {
-        bool isOccupied = entities.Any(e => e.x == x && e.y == y && e != interactor);
+        bool isOccupied = entities.Any(e => e.X == x && e.Y == y && e != interactor);
 
         if (isBlocked || isOccupied) return false;
 
@@ -52,12 +52,12 @@ public class DoorTile : Tile
             return true;
         }
 
-        setOpenState(!isOpen);
+        SetOpenState(!isOpen);
 
         return true;
     }
 
-    public bool getIsBlocked()
+    public bool GetIsBlocked()
     {
         return isBlocked;
     }

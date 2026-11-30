@@ -6,27 +6,27 @@ public class FloorTile : Tile
 {
     private static readonly Random random = new Random();
     private static readonly byte[] glyphs = { (byte)' ', (byte)',', (byte)'.', (byte)'`' };
-    private static readonly int GRASS_CHANCE = 45;
+    private static readonly int grassChance = 45;
 
     public FloorTile(bool isIndoors) : base((byte)' ', Color.White, Color.Black, 100, !isIndoors, isIndoors, false, false, false)
     {
-        setIsIndoors(isIndoors);
+        SetIsIndoors(isIndoors);
     }
 
-    public override void setIsIndoors(bool isIndoors)
+    public override void SetIsIndoors(bool isIndoors)
     {
-        base.setIsIndoors(isIndoors);
+        base.SetIsIndoors(isIndoors);
 
-        isExplored = !isIndoors;
+        IsExplored = !isIndoors;
 
         int change = (int)random.NextInt64(0, 100);
         int idx = (int)random.NextInt64(0, glyphs.Length);
 
-        if (change <= 100 - GRASS_CHANCE) idx = 0;
+        if (change <= 100 - grassChance) idx = 0;
 
-        glyph = isIndoors ? glyphs[0] : glyphs[idx];
+        Glyph = isIndoors ? glyphs[0] : glyphs[idx];
 
-        fgColor = isIndoors ? Color.Blank : Color.Green;
-        bgColor = isIndoors ? Color.Black : Color.DarkGreen;
+        FgColor = isIndoors ? Color.Blank : Color.Green;
+        BgColor = isIndoors ? Color.Black : Color.DarkGreen;
     }
 }

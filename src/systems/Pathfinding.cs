@@ -5,13 +5,13 @@ namespace zombieroad.src.systems;
 
 public static class Pathfinding
 {
-    public static readonly (int dx, int dy)[] dirs =
+    public static readonly (int dx, int dy)[] Dirs =
     {
         (0, -1), (0, 1), (-1, 0), (1, 0),   // Cardinal
         (-1, -1), (1, -1), (-1, 1), (1, 1)  // Diagonal
     };
 
-    public static readonly (int dx, int dy)[] cardinalDirs =
+    public static readonly (int dx, int dy)[] CardinalDirs =
     {
         (0, -1), (0, 1), (-1, 0), (1, 0)
     };
@@ -27,7 +27,7 @@ public static class Pathfinding
     {
         if (startX == goalX && startY == goalY) return null;
 
-        if (!map.inBounds(goalX, goalY)) return null;
+        if (!map.InBounds(goalX, goalY)) return null;
 
         var frontier = new PriorityQueue<(int x, int y), int>();
         var cameFrom = new Dictionary<(int x, int y), (int x, int y)>();
@@ -46,9 +46,9 @@ public static class Pathfinding
             expanded++;
 
             if (current.x == goalX && current.y == goalY)
-                return reconstructFirstStep(cameFrom, startX, startY, current);
+                return ReconstructFirstStep(cameFrom, startX, startY, current);
 
-            foreach (var (dx, dy) in dirs)
+            foreach (var (dx, dy) in Dirs)
             {
                 int nx = current.x + dx;
                 int ny = current.y + dy;
@@ -56,7 +56,7 @@ public static class Pathfinding
 
                 if (visited.Contains(next)) continue;
 
-                if (!isWalkable(map, entities, nx, ny, goalX, goalY)) continue;
+                if (!IsWalkable(map, entities, nx, ny, goalX, goalY)) continue;
 
                 if (!cameFrom.ContainsKey(next))
                 {
@@ -70,24 +70,24 @@ public static class Pathfinding
         return null;
     }
 
-    private static bool isWalkable(TileMap map, List<Entity> entities, int x, int y, int goalX, int goalY)
+    private static bool IsWalkable(TileMap map, List<Entity> entities, int x, int y, int goalX, int goalY)
     {
-        if (!map.inBounds(x, y)) return false;
+        if (!map.InBounds(x, y)) return false;
 
-        if (map.blocksMovement(x, y)) return false;
+        if (map.BlocksMovement(x, y)) return false;
 
         if (x != goalX || y != goalY)
         {
-            foreach(Entity entity in entities)
+            foreach (Entity entity in entities)
             {
-                if (entity.x == x && entity.y == y) return false;
+                if (entity.X == x && entity.Y == y) return false;
             }
         }
 
         return true;
     }
 
-    private static (int x, int y)? reconstructFirstStep(
+    private static (int x, int y)? ReconstructFirstStep(
         Dictionary<(int x, int y), (int x, int y)> cameFrom,
         int startX,
         int startY,
@@ -111,7 +111,7 @@ public static class Pathfinding
         return Math.Max(Math.Abs(x0 - x1), Math.Abs(y0 - y1));
     }
 
-    public static bool inBounds(int x, int y, int width, int height)
+    public static bool InBounds(int x, int y, int width, int height)
     {
         return x >= 0 && x < width && y >= 0 && y < height;
     }

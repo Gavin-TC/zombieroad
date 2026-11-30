@@ -3,22 +3,23 @@ using zombieroad.src.entities;
 
 namespace zombieroad.src.tiles;
 
-public class Tile {
-    public byte glyph;
-    public Color fgColor;
-    public Color bgColor;
+public class Tile
+{
+    public byte Glyph;
+    public Color FgColor;
+    public Color BgColor;
 
-    public int health = 100;
-    public Func<Tile?>? debris { get; set; }   // Optional tile that replaces the current one after destruction
-    public Func<Entity?>? drop { get; set; }   // Optional entity/tile that replaces the current tile after destruction
+    public int Health = 100;
+    public Func<Tile?>? Debris { get; set; }   // Optional tile that replaces the current one after destruction
+    public Func<Entity?>? Drop { get; set; }   // Optional entity/tile that replaces the current tile after destruction
 
-    public bool isDestructible { get; set; } = true;
-    public bool isIndoors { get; set; }
-    public bool isVisible { get; set; } = false;
-    public bool isExplored { get; set; } = false; // Has the player seen this tile before
-    public bool blocksMovement { get; set; }
-    public bool blocksVision { get; set; }
-    public bool blocksLight { get; set; }
+    public bool IsDestructible { get; set; } = true;
+    public bool IsIndoors { get; set; }
+    public bool IsVisible { get; set; } = false;
+    public bool IsExplored { get; set; } = false; // Has the player seen this tile before
+    public bool BlocksMovement { get; set; }
+    public bool BlocksVision { get; set; }
+    public bool BlocksLight { get; set; }
 
     public Tile(
         byte glyph,
@@ -32,60 +33,60 @@ public class Tile {
         bool blocksLight
     )
     {
-        this.glyph = glyph;
-        this.fgColor = fgColor;
-        this.bgColor = bgColor;
+        Glyph = glyph;
+        FgColor = fgColor;
+        BgColor = bgColor;
 
-        this.health = health;
+        Health = health;
 
-        this.isDestructible = isDestructible;
-        this.isIndoors = isIndoors;
-        this.blocksMovement = blocksMovement;
-        this.blocksVision = blocksVision;
-        this.blocksLight = blocksLight;
+        IsDestructible = isDestructible;
+        IsIndoors = isIndoors;
+        BlocksMovement = blocksMovement;
+        BlocksVision = blocksVision;
+        BlocksLight = blocksLight;
     }
 
-    public virtual bool interact(TileMap map, List<Entity> entities, Entity interactor, int x, int y)
+    public virtual bool Interact(TileMap map, List<Entity> entities, Entity interactor, int x, int y)
     {
         return false;
     }
 
-    public virtual bool damage(TileMap map, int x, int y, int damage)
+    public virtual bool Damage(TileMap map, int x, int y, int damage)
     {
-        if (!isDestructible) return false;
+        if (!IsDestructible) return false;
 
-        health = Math.Max(health - damage, 0);
+        Health = Math.Max(Health - damage, 0);
 
-        if (health == 0) destroy(map, x, y);
-        else             onDamaged();
+        if (Health == 0) Destroy(map, x, y);
+        else OnDamaged();
 
         return true;
     }
 
-    protected virtual void onDamaged() {}
-    
-    protected virtual void destroy(TileMap map, int x, int y)
+    protected virtual void OnDamaged() { }
+
+    protected virtual void Destroy(TileMap map, int x, int y)
     {
-        map.setObject(x, y, debris?.Invoke());
+        map.SetObject(x, y, Debris?.Invoke());
     }
 
-    public virtual void setIsIndoors(bool isIndoors)
+    public virtual void SetIsIndoors(bool isIndoors)
     {
-        this.isIndoors = isIndoors;
+        IsIndoors = isIndoors;
     }
 
-    public virtual void setBlocksMovement(bool blocksMovement)
+    public virtual void SetBlocksMovement(bool blocksMovement)
     {
-        this.blocksMovement = blocksMovement;
+        BlocksMovement = blocksMovement;
     }
 
-    public virtual void setBlocksVision(bool blocksVision)
+    public virtual void SetBlocksVision(bool blocksVision)
     {
-        this.blocksVision = blocksVision;
+        BlocksVision = blocksVision;
     }
 
-    public virtual void setBlocksLight(bool blocksLight)
+    public virtual void SetBlocksLight(bool blocksLight)
     {
-        this.blocksLight = blocksLight;
+        BlocksLight = blocksLight;
     }
 };
