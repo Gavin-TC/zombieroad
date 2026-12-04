@@ -1,3 +1,5 @@
+using Raylib_cs;
+
 namespace zombieroad.src.systems;
 
 public enum EventType
@@ -23,9 +25,13 @@ public enum MessageKey
     PlayerBump,
     PlayerHitEnemy,
     PlayerMissEnemy,
+    PlayerOpensDoor,
+    PlayerClosesDoor,
     EnemyHitPlayer,
     EnemyMissPlayer,
     EnemyDies,
+    EnemyOpensDoor,
+    EnemyClosesDoor,
     PickupItem,
     HearGrowl,
     MessageKeyCount
@@ -47,14 +53,18 @@ public static class MessageCatalog
 
     private static readonly Dictionary<MessageKey, string[]> templates = new()
     {
-        [MessageKey.PlayerMove] = ["You move {direction}"],
-        [MessageKey.PlayerBump] = ["You bump into the wall"],
-        [MessageKey.PlayerHitEnemy] = ["You hit {target} for {damage}"],
-        [MessageKey.PlayerMissEnemy] = ["You miss {target}"],
-        [MessageKey.EnemyHitPlayer] = ["{Actor} hits you for {damage}"],
-        [MessageKey.EnemyDies] = ["{Actor} collapses"],
-        [MessageKey.PickupItem] = ["You pickup {item}"],
-        [MessageKey.HearGrowl] = ["You hear a nearby growl"],
+        [MessageKey.PlayerMove]       = ["You move {direction}"],
+        [MessageKey.PlayerBump]       = ["You bump into the wall"],
+        [MessageKey.PlayerHitEnemy]   = ["You hit {target} for {damage}"],
+        [MessageKey.PlayerMissEnemy]  = ["You miss {target}"],
+        [MessageKey.PlayerOpensDoor]  = ["You open the door"],
+        [MessageKey.PlayerClosesDoor] = ["You close the door"],
+        [MessageKey.EnemyHitPlayer]   = ["{Actor} hits you for {damage}"],
+        [MessageKey.EnemyDies]        = ["{Actor} collapses"],
+        [MessageKey.EnemyOpensDoor]   = ["You hear a door open"],
+        [MessageKey.EnemyClosesDoor]  = ["You hear a door close"],
+        [MessageKey.PickupItem]       = ["You pickup {item}"],
+        [MessageKey.HearGrowl]        = ["You hear a nearby growl"],
     };
 
     public static string Format(MessageKey key, IReadOnlyDictionary<string, object>? args = null)
@@ -134,5 +144,61 @@ public class EventLog
     {
         var source = filter is null ? entries : entries.Where(e => e.Type == filter);
         return source.TakeLast(count);
+    }
+}
+
+public sealed class EventLogView : IDisposable
+{
+    private readonly EventLog log;
+    private LogEntry[] visibleEntries = [];
+    private bool needsRefresh = true;
+    private int previousLineCount = -1;
+
+    public EventLogView(EventLog log)
+    {
+        this.log = log;
+        log.EntryAdded += OnEntryChanged;
+        log.EntryUpdated += OnEntryChanged;
+    }
+
+    private void OnEntryChanged(LogEntry entry)
+    {
+        needsRefresh = true;
+    }
+
+    public void Draw(int x, int y, int width, int height)
+    {
+        const int fontSize = 18;
+        const int lineHeight = 24;
+        const int padding = 8;
+
+        int lineCount = Math.Max(0, (height - padding * 2) / lineHeight);
+
+        if (needsRefresh || lineCount != previousLineCount)
+        {
+            visibleEntries = log.Recent(lineCount).ToArray();
+            previousLineCount = lineCount;
+            needsRefresh = false;
+        }
+
+        Raylib.BeginScissorMode(x, y, width, height);
+
+        for (int i = 0; i < visibleEntries.Length; i++)
+        {
+            Raylib.DrawText(
+                visibleEntries[i].DisplayText,
+                x + padding,
+                y + padding + i * lineHeight,
+                fontSize,
+                Color.White);
+        }
+
+        Raylib.EndScissorMode();
+    }
+
+    public void Dispose()
+    {
+        log.EntryAdded -= OnEntryChanged;
+        log.EntryUpdated -= OnEntryChanged;
     }
 }

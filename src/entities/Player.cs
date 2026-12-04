@@ -86,6 +86,12 @@ public class Player : Entity
                 X += dx;
                 Y += dy;
 
+                EventLog.Add(
+                    MessageKey.PlayerMove,
+                    EventType.Movement,
+                    EventImportance.Trivial,
+                    ("direction", GetDirectionName(dx, dy)));
+
                 return true;
 
             case PlayerMode.InteractMode:
@@ -154,6 +160,19 @@ public class Player : Entity
 
         return targetTile.Interact(tileMap, entities, this, X + dx, Y + dy);
     }
+
+    private static string GetDirectionName(int dx, int dy) => (dx, dy) switch
+    {
+        (0, -1)  => "north",
+        (0, 1)   => "south",
+        (-1, 0)  => "west",
+        (1, 0)   => "east",
+        (-1, -1) => "northwest",
+        (1, -1)  => "northeast",
+        (-1, 1)  => "southwest",
+        (1, 1)   => "southeast",
+        _ => "somewhere"
+    };
 
     public void SetX(int x)
     {

@@ -22,7 +22,8 @@ public class Game
     Player player;
 
     static TileMap tileMap;
-    EventLog eventLog;
+    EventLog log;
+    EventLogView logView;
     List<Entity> entities;
 
     int turns = 0;
@@ -46,15 +47,16 @@ public class Game
         );
         renderer.LoadAtlas("assets/CP437.png");
 
-        eventLog = new EventLog();
+        log = new EventLog();
+        logView = new EventLogView(log);
 
-        player = new Player("Player", 100, 0, 0, eventLog);
+        player = new Player("Player", 100, 0, 0, log);
         camera = new Camera(0, 0, renderer.TileWidth, renderer.TileHeight);
 
         entities = [player];
 
         tileMap = new TileMap();
-        tileMap.GenerateMapFromImage("maps/map_01.png", entities, player, eventLog);
+        tileMap.GenerateMapFromImage("maps/map_01.png", entities, player, log);
     }
 
     public void Run()
@@ -92,7 +94,10 @@ public class Game
 
             Raylib.BeginDrawing();
             renderer.Render(tileMap, entities, camera);
-
+            logView.Draw(renderer.ViewWidth,
+                         statusHeight,
+                         screenWidth - renderer.ViewWidth,
+                         screenHeight - statusHeight);
             Raylib.DrawText($"turn #{turns}", 5, 5, 32, Color.White);
             Raylib.DrawText(
                 playerModeText,

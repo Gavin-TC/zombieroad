@@ -37,6 +37,8 @@ public class Entity
 
         X = x;
         Y = y;
+
+        EventLog = eventLog;
     }
 
     public virtual void Update(TileMap map, List<Entity> entities, Player player)
